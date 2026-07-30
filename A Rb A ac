@@ -1,0 +1,86 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "🎯 Auto Farm Hub",
+   LoadingTitle = "Loading Script...",
+   LoadingSubtitle = "by AI Assistant",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "AutoFarmConfig",
+      FileName = "BigHub"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "",
+      RememberJoins = true
+   },
+   KeySystem = false
+})
+
+-- สร้างแท็บเมนู
+local MainTab = Window:CreateTab("Main Features", 4483362458)
+
+-- ตัวแปรควบคุมสถานะการทำงาน
+local _G = getgenv and getgenv() or _G
+_G.AutoClick = false
+_G.AutoHatch = false
+
+-- ฟังก์ชันดึง Remote Services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AutoClickerEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("AutoClickerState")
+local UnboxFunction = ReplicatedStorage:WaitForChild("Functions"):WaitForChild("Unbox")
+
+-- 1. ปุ่มเปิด/ปิด Auto Click
+MainTab:CreateToggle({
+   Name = "Auto Click",
+   CurrentValue = false,
+   Flag = "ToggleAutoClick",
+   Callback = function(Value)
+      _G.AutoClick = Value
+      
+      if Value then
+         -- ทำงานใน Thread ใหม่เพื่อไม่ให้สคริปต์หลักค้าง
+         task.spawn(function()
+            while _G.AutoClick do
+               -- ส่งค่า true เพื่อสั่งให้เซิร์ฟเวอร์คลิก
+               AutoClickerEvent:FireServer(true)
+               task.wait(0.1) -- ปรับเวลาดีเลย์ตรงนี้ได้ (วินาที)
+            end
+            -- เมื่อปิดสวิตช์ ส่งค่า false ไปบอกเซิร์ฟเวอร์ให้หยุด
+            AutoClickerEvent:FireServer(false)
+         end)
+      else
+         AutoClickerEvent:FireServer(false)
+      end
+   end,
+})
+
+-- 2. ปุ่มเปิด/ปิด Auto Hatch
+MainTab:CreateToggle({
+   Name = "Auto Hatch (Nature Tutel - Triple)",
+   CurrentValue = false,
+   Flag = "ToggleAutoHatch",
+   Callback = function(Value)
+      _G.AutoHatch = Value
+      
+      if Value then
+         task.spawn(function()
+            while _G.AutoHatch do
+               local args = {
+                  "Nature Tutel",
+                  "Triple"
+               }
+               UnboxFunction:InvokeServer(unpack(args))
+               task.wait(0.5) -- ปรับเวลาดีเลย์การสุ่มไข่ตรงนี้ (ป้องกันหลุด/ค้าง)
+            end
+         end)
+      end
+   end,
+})
+
+Rayfield:Notify({
+   Title = "Ready!",
+   Content = "สคริปต์พร้อมใช้งานแล้ว",
+   Duration = 3,
+   Image = 4483362458,
+})
