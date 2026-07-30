@@ -17,20 +17,16 @@ local Window = Rayfield:CreateWindow({
    KeySystem = false
 })
 
--- สร้างแท็บเมนู
 local MainTab = Window:CreateTab("Main Features", 4483362458)
 
--- ตัวแปรควบคุมสถานะการทำงาน
 local _G = getgenv and getgenv() or _G
 _G.AutoClick = false
 _G.AutoHatch = false
 
--- ฟังก์ชันดึง Remote Services
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AutoClickerEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("AutoClickerState")
 local UnboxFunction = ReplicatedStorage:WaitForChild("Functions"):WaitForChild("Unbox")
 
--- 1. ปุ่มเปิด/ปิด Auto Click
 MainTab:CreateToggle({
    Name = "Auto Click",
    CurrentValue = false,
@@ -39,14 +35,11 @@ MainTab:CreateToggle({
       _G.AutoClick = Value
       
       if Value then
-         -- ทำงานใน Thread ใหม่เพื่อไม่ให้สคริปต์หลักค้าง
          task.spawn(function()
             while _G.AutoClick do
-               -- ส่งค่า true เพื่อสั่งให้เซิร์ฟเวอร์คลิก
                AutoClickerEvent:FireServer(true)
-               task.wait(0.1) -- ปรับเวลาดีเลย์ตรงนี้ได้ (วินาที)
+               task.wait(0.1)
             end
-            -- เมื่อปิดสวิตช์ ส่งค่า false ไปบอกเซิร์ฟเวอร์ให้หยุด
             AutoClickerEvent:FireServer(false)
          end)
       else
@@ -55,7 +48,6 @@ MainTab:CreateToggle({
    end,
 })
 
--- 2. ปุ่มเปิด/ปิด Auto Hatch
 MainTab:CreateToggle({
    Name = "Auto Hatch (Nature Tutel - Triple)",
    CurrentValue = false,
@@ -71,7 +63,7 @@ MainTab:CreateToggle({
                   "Triple"
                }
                UnboxFunction:InvokeServer(unpack(args))
-               task.wait(0.5) -- ปรับเวลาดีเลย์การสุ่มไข่ตรงนี้ (ป้องกันหลุด/ค้าง)
+               task.wait(0.5)
             end
          end)
       end
